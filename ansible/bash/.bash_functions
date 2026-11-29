@@ -81,6 +81,7 @@ service_map["SandstonePi3bPlusSchoolRoom"]="getTemps.service promtail.service pr
 checkservices() {
     local status
     local green="\033[32m"
+    local light_red="\033[91m"
     local reset="\033[0m"
 
     for SERVICE in ${service_map[$HOSTNAME]}; do
@@ -88,6 +89,8 @@ checkservices() {
 
         if [[ "$status" == "active" ]]; then
             status="${green}${status}${reset}"
+        elif [[ "$status" == "failed" ]]; then
+            status="${light_red}${status}${reset}"
         fi
 
         printf '%-35s%b\n' "$SERVICE" "$status"
