@@ -203,21 +203,24 @@ viewconfig() {
 
 checkports() {
     sudo netstat -antp |
-        grep -E '^Proto|:445[[:space:]]|:3100[[:space:]]|:8086[[:space:]]|:9100[[:space:]]' |
+        grep -E '^Proto|:445[[:space:]]|:3100[[:space:]]|:8003[[:space:]]|:8086[[:space:]]|:1883[[:space:]]|:9100[[:space:]]' |
         awk '
         BEGIN {
-            reset   = "\033[0m"
-            cyan    = "\033[36m"
-            yellow  = "\033[33m"
-            magenta = "\033[35m"
-            orange  = "\033[38;5;208m"
+            reset     = "\033[0m"
+            yellow    = "\033[33m"
+            magenta   = "\033[35m"
+            cyan      = "\033[36m"
+            light_red = "\033[91m"
+            orange    = "\033[38;5;208m"
         }
         /^Proto/ { print; next }
         {
             line = $0
             gsub(/:445([[:space:]]|$)/, cyan "&" reset, line)
             gsub(/:3100([[:space:]]|$)/, yellow "&" reset, line)
+            gsub(/:8003([[:space:]]|$)/, light_red "&" reset, line)
             gsub(/:8086([[:space:]]|$)/, magenta "&" reset, line)
+            gsub(/:1883([[:space:]]|$)/, light_red "&" reset, line)
             gsub(/:9100([[:space:]]|$)/, orange "&" reset, line)
             print line
         }'
@@ -341,17 +344,17 @@ ssdcommands() {
     local -a BAT_CMD=(cat)
 
     if command -v batcat >/dev/null 2>&1; then
-        BAT_CMD=(batcat -pp -l bash)
+        BAT_CMD=(batcat -p -l bash)
     elif command -v bat >/dev/null 2>&1; then
-        BAT_CMD=(bat -pp -l bash)
+        BAT_CMD=(bat -p -l bash)
     fi
 
     test -f ~/.ascii_nomic.txt && { echo; cat ~/.ascii_nomic.txt; }
     "${BAT_CMD[@]}" /etc/motd
 
     "${BAT_CMD[@]}" <<'EOF'
-  --- SMB, InfluxDB, Loki, Prometheus ---
-checkports                    # View network connections 445|3100|8086|9100
+  --- SMB, Loki, InfluxDB, Prometheus, Node-RED, Mosquitto ---
+checkports                    # View connections 445|3100|8086|9100|8003|1883
 testinflux                    # Test connection to InfluxDB: -v for verbose
 testloki                      # Test connection to Loki: -v for verbose
 testsmb                       # Test connection to SMB server
@@ -368,12 +371,16 @@ journalctl -fu getTemps.service               # Follow journal for getTemps
 journalctl -fu getPressures.service           # Follow journal for getPressures
 journalctl -fu getSHT30.service               # Follow journal for getSHT30
 journalctl -fu getWeather.service             # Follow journal for getWeather
+node-red-log                                  # Follow journal for Node-RED
+journalctl -fu mosquitto.service              # Follow journal for Mosquitto
 
   --- Systemd Services ---
 systemctl status getTemps.service             # Status of getTemps.service
 systemctl status getPressures.service         # Status of getPressures.service
 systemctl status getSHT30.service             # Status of getSHT30.service
 systemctl status getWeather.service           # Status of getWeather.service
+systemctl status nodered.service              # Status of nodered.service
+systemctl status mosquitto.service            # Status of mosquitto.service
 
   --- System Monitoring ---
 systemctl --failed                      # List any failed services
