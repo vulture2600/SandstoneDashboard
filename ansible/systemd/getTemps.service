@@ -1,5 +1,6 @@
 [Unit]
-Description=Get Temps
+Description=Read Adafruit 1-Wire temperature sensor data and write to InfluxDB.
+Documentation=https://github.com/vulture2600/SandstoneDashboard
 After=multi-user.target
 
 [Service]

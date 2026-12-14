@@ -1,5 +1,6 @@
 [Unit]
-Description=Get SHT Temp and Humidity
+Description=Read Adafruit SHT30 Humidity and Temperature Sensor data and write to InfluxDB.
+Documentation=https://github.com/vulture2600/SandstoneDashboard
 After=multi-user.target
 
 [Service]

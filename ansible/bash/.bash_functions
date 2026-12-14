@@ -74,7 +74,7 @@ upp() {
 declare -A service_map
 service_map["SandstoneRasPi4b8GbPowerMonitor"]="getTemps.service getPressures.service getSHT30.service
                                                 getWeather.service sensor_config_backup.timer promtail.service
-                                                prometheus-node-exporter.service"
+                                                prometheus-node-exporter.service nodered.service mosquitto.service"
 service_map["SandstoneRasPi3BPlusStageWall"]="getTemps.service promtail.service prometheus-node-exporter.service"
 service_map["SandstonePi3bPlusSchoolRoom"]="getTemps.service promtail.service prometheus-node-exporter.service"
 

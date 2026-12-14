@@ -30,6 +30,7 @@ alias nntpa='netstat -antp | grep -v ^tcp6'
 
 alias tpls='tps1; als'
 alias activate='source .venv/bin/activate'
+alias cdylm='cd ~/.node-red/projects/YoLink-Monitoring'
 
 ## Object Storage
 

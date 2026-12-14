@@ -1,5 +1,6 @@
 [Unit]
-Description=Get Weather
+Description=Get weather data from OpenWeather and write to InfluxDB.
+Documentation=https://github.com/vulture2600/SandstoneDashboard
 After=multi-user.target
 
 [Service]

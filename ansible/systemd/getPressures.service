@@ -1,5 +1,6 @@
 [Unit]
-Description=Get ADS1115 Pressures
+Description=Read Adafruit ADC (Analog-to-Digital Converter) breakout board and write to InfluxDB.
+Documentation=https://github.com/vulture2600/SandstoneDashboard
 After=multi-user.target
 
 [Service]
