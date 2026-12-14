@@ -389,8 +389,6 @@ free -h                                 # Show memory usage
 uptime                                  # Show system uptime, load averages
 top                                     # Show processes, also try htop or btop
 ps -fu pi                               # Show processes for the pi user
-cat /proc/device-tree/model; echo       # Show Raspberry Pi model
-uname -r                                # Show Linux kernel version
 
 EOF
 }
