@@ -344,9 +344,9 @@ ssdcommands() {
     local -a BAT_CMD=(cat)
 
     if command -v batcat >/dev/null 2>&1; then
-        BAT_CMD=(batcat -p -l bash)
+        BAT_CMD=(batcat -pp -l bash)
     elif command -v bat >/dev/null 2>&1; then
-        BAT_CMD=(bat -p -l bash)
+        BAT_CMD=(bat -pp -l bash)
     fi
 
     test -f ~/.ascii_nomic.txt && { echo; cat ~/.ascii_nomic.txt; }
