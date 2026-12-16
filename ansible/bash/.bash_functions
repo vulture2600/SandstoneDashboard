@@ -97,23 +97,39 @@ checkservices() {
     done
 }
 
-## Follow getTemps.log with color coding based on temperature ranges
+## Show last temperatures in or follow getTemps.log
 
 gettemps() {
-    tail -f /var/log/SandstoneDashboard/getTemps.log | perl -pe '
-    s/(-?\d+(?:\.\d+)?)°F/
-        ($1 <= 32 ? "\e[38;5;75m" :
-        $1 < 34  ? "\e[96m" :
-        $1 < 50  ? "\e[32m" : "\e[93m") . $& . "\e[0m"/ge
+    local logfile="/var/log/SandstoneDashboard/getTemps.log"
+
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+        echo "Show last temperatures in or follow getTemps.log; display temps with color coding."
+        echo "Usage: gettemps [-f]"
+        echo "  -f: follow log file"
+        return
+    fi
+
+    if [[ "$1" == "-f" ]]; then
+        tail -f "$logfile"
+    else
+        tac "$logfile" | awk '
+            /Working sensors/ { found=1; next }
+            found && /Reading temperatures from device files/ { exit }
+            found && /\/sys\/bus\/w1\/devices\/28-.+\/w1_slave/ { print }
+        '
+    fi | perl -pe '
+        s/(-?\d+(?:\.\d+)?)°F/
+            ($1 <= 32 ? "\e[38;5;75m" :
+             $1 < 34  ? "\e[96m" :
+             $1 < 50  ? "\e[32m" : "\e[93m") . $& . "\e[0m"/ge
     '
 }
 
-
-## Check 1-Wire temperature sensors
+## Read 1-Wire temperature sensors
 
 checktemps() {
     if [[ "$1" == "-h" || "$1" == "--help" ]]; then
-        echo "Check 1-Wire temperature sensors and display their readings in Fahrenheit with color coding."
+        echo "Read 1-Wire temperature sensors and display in Fahrenheit with color coding."
         echo "Usage: checktemps [-l] [-n]"
         echo "  -l: Loop every 5 seconds"
         echo "  -n: Suppress title lookup from config file"

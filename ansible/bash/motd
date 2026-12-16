@@ -1,7 +1,7 @@
 
   --- Sandstone Dashboard Quick Checks ---
 checkservices      # Check all Sandstone Dashboard services
-gettemps           # Follow /var/log/SandstoneDashboard/getTemps.log
+gettemps           # Show last temp readings in getTemps.log: -f to follow
 getpressure        # Show last pressure reading in getpressures.log
 gethumidity        # Show last humidity reading in getSHT30.log
 checktemps         # Read 1-Wire temp senser files, show IDs: -l to loop
