@@ -33,25 +33,7 @@ alias activate='source .venv/bin/activate'  # Activate Python virtual environmen
 alias cdylm='cd ~/.node-red/projects/YoLink-Monitoring'  # Change directory to YoLink-Monitoring Node-RED project
 alias checkmodel='cat /proc/device-tree/model; echo'  # Show Raspberry Pi model
 
-alias getpressure='tac /var/log/SandstoneDashboard/getPressures.log | \grep -m 1 PSI'
-alias gethumidity='tac /var/log/SandstoneDashboard/getSHT30.log | \grep -m 1 Humidity'
-
 ## Object Storage
 
 alias avs3='source ~/sensor_config_s3_sync/venv_s3/bin/activate'
 alias s3lv='aws s3api list-object-versions --bucket sandstonedashboard-config'
-
-## View I2C sensor IDs. 0x44 (SHT30), 0x48 (Pressure)
-
-if command -v i2cdetect >/dev/null 2>&1; then
-    if [[ -f "$HOME/SandstoneDashboard/recover_i2c.py" ]]; then
-        alias checki2c='i2cdetect -y 1; echo -e "\nI2C device recovery steps:\ncd ~/SandstoneDashboard && python recover_i2c.py --help"'
-    else
-        alias checki2c='i2cdetect -y 1'
-    fi
-else
-    alias checki2c='echo "i2cdetect command not on this system"'
-fi
-
-## All Sandstone Dashboard checks
-alias checkall='checkservices; echo; checkports; echo; checki2c; echo; checktemps'

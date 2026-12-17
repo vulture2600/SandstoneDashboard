@@ -97,6 +97,26 @@ checkservices() {
     done
 }
 
+
+## View I2C sensor IDs. 0x44 (SHT30), 0x48 (Pressure)
+
+checki2c() {
+    local bold=$(tput bold)
+    local normal=$(tput sgr0)
+
+    if command -v i2cdetect >/dev/null 2>&1; then
+        i2cdetect -y 1
+        if [[ -f "$HOME/SandstoneDashboard/recover_i2c.py" && "$1" != "-s" ]]; then
+            echo -e "\n${bold}I2C device recovery steps:${normal}"
+            echo "cd ~/SandstoneDashboard && python recover_i2c.py --help"
+        fi
+    else
+        echo "i2cdetect command not on this system"
+        echo
+    fi
+}
+
+
 ## Show last temperatures in or follow getTemps.log
 
 gettemps() {
@@ -124,6 +144,28 @@ gettemps() {
              $1 < 50  ? "\e[32m" : "\e[93m") . $& . "\e[0m"/ge
     '
 }
+
+
+## Show last humidity reading in getSHT30.log
+
+gethumidity() {
+    tac /var/log/SandstoneDashboard/getSHT30.log | GREP_COLORS='ms=01' grep -m 1 --color=always Humidity
+}
+
+
+## Show last pressure reading in getPressures.log
+
+getpressure() {
+    tac /var/log/SandstoneDashboard/getPressures.log | GREP_COLORS='ms=01' grep -m 1 --color=always PSI
+}
+
+
+## Show latest weather data in getWeather.log
+
+getweather() {
+    tac /var/log/SandstoneDashboard/getWeather.log | GREP_COLORS='ms=01' grep -m 1 --color=always -E 'High|Low|Tomorrow High|Tomorrow Low|Wind|Gust'
+}
+
 
 ## Read 1-Wire temperature sensors
 
@@ -215,7 +257,7 @@ viewconfig() {
 }
 
 
-## View network connections for ports 445|3100|8086|9100 
+## View TCP connections for ports 445|3100|8086|9100 
 
 checkports() {
     sudo netstat -antp |
@@ -316,6 +358,16 @@ testloki() {
     fi
 }
 
+## All Sandstone Dashboard checks
+
+checkall() {
+    local checkall_cmds=(checkservices checkports "checki2c -s" gethumidity getpressure gettemps getweather)
+
+    for CMD in "${checkall_cmds[@]}"; do
+        eval "$CMD"; echo
+    done
+}
+
 
 ## Test SMB connection
 
@@ -366,45 +418,54 @@ ssdcommands() {
     fi
 
     test -f ~/.ascii_nomic.txt && { echo; cat ~/.ascii_nomic.txt; }
-    "${BAT_CMD[@]}" /etc/motd
 
     "${BAT_CMD[@]}" <<'EOF'
-  --- SMB, Loki, InfluxDB, Prometheus, Node-RED, Mosquitto ---
-checkports                    # View connections 445|3100|8086|9100|8003|1883
-testinflux                    # Test connection to InfluxDB: -v for verbose
-testloki                      # Test connection to Loki: -v for verbose
-testsmb                       # Test connection to SMB server
+  --- Sandstone Dashboard Quick Checks ---
+checkservices         # Check all Sandstone Dashboard services
+checktemps            # Read 1-Wire temp senser files, show IDs: -l to loop
+viewconfig            # View temp sensor config: <ID match>, -t for title only
+checki2c              # View I2C sensor IDs. 0x44 (SHT30), 0x48 (Pressure)
+
+gettemps              # Show last temp readings in getTemps.log: -f to follow
+getpressure           # Show last pressure reading in getpressures.log
+gethumidity           # Show last humidity reading in getSHT30.log
+getweather            # Show latest weather data in getWeather.log
+
+checkports            # View TCP connections, ports 445|3100|8086|9100|8003|1883
+testinflux            # Test connection to InfluxDB: -v for verbose
+testloki              # Test connection to Loki: -v for verbose
+testsmb               # Test connection to SMB server
 
   --- Application Logs ---
-tail -f /var/log/SandstoneDashboard/getTemps.log      # Follow getTemps.log
-tail -f /var/log/SandstoneDashboard/getPressures.log  # Follow getPressures.log
-tail -f /var/log/SandstoneDashboard/getSHT30.log      # Follow getSHT30.log
-tail -f /var/log/SandstoneDashboard/getWeather.log    # Follow getWeather.log
-tail -f /var/log/SandstoneDashboard/get*.log          # Follow all above logs
+tail -f /var/log/SandstoneDashboard/getTemps.log       # Follow getTemps.log
+tail -f /var/log/SandstoneDashboard/getPressures.log   # Follow getPressures.log
+tail -f /var/log/SandstoneDashboard/getSHT30.log       # Follow getSHT30.log
+tail -f /var/log/SandstoneDashboard/getWeather.log     # Follow getWeather.log
+tail -f /var/log/SandstoneDashboard/get*.log           # Follow all above logs
 
   --- Service Logs (Journal) ---
-journalctl -fu getTemps.service               # Follow journal for getTemps
-journalctl -fu getPressures.service           # Follow journal for getPressures
-journalctl -fu getSHT30.service               # Follow journal for getSHT30
-journalctl -fu getWeather.service             # Follow journal for getWeather
-node-red-log                                  # Follow journal for Node-RED
-journalctl -fu mosquitto.service              # Follow journal for Mosquitto
+journalctl -fu getTemps.service                # Follow journal for getTemps
+journalctl -fu getPressures.service            # Follow journal for getPressures
+journalctl -fu getSHT30.service                # Follow journal for getSHT30
+journalctl -fu getWeather.service              # Follow journal for getWeather
+node-red-log                                   # Follow journal for Node-RED
+journalctl -fu mosquitto.service               # Follow journal for Mosquitto
 
   --- Systemd Services ---
-systemctl status getTemps.service             # Status of getTemps.service
-systemctl status getPressures.service         # Status of getPressures.service
-systemctl status getSHT30.service             # Status of getSHT30.service
-systemctl status getWeather.service           # Status of getWeather.service
-systemctl status nodered.service              # Status of nodered.service
-systemctl status mosquitto.service            # Status of mosquitto.service
+systemctl status getTemps.service              # Status of getTemps.service
+systemctl status getPressures.service          # Status of getPressures.service
+systemctl status getSHT30.service              # Status of getSHT30.service
+systemctl status getWeather.service            # Status of getWeather.service
+systemctl status nodered.service               # Status of nodered.service
+systemctl status mosquitto.service             # Status of mosquitto.service
 
   --- System Monitoring ---
-systemctl --failed                      # List any failed services
-df -hT                                  # Show disk usage
-free -h                                 # Show memory usage
-uptime                                  # Show system uptime, load averages
-top                                     # Show processes, also try htop or btop
-ps -fu pi                               # Show processes for the pi user
+systemctl --failed                       # List any failed services
+df -hT                                   # Show disk usage
+free -h                                  # Show memory usage
+uptime                                   # Show system uptime, load averages
+top                                      # Show processes, also try htop or btop
+ps -fu pi                                # Show processes for the pi user
 
 EOF
 }

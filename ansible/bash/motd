@@ -1,11 +1,4 @@
 
-  --- Sandstone Dashboard Quick Checks ---
-checkservices      # Check all Sandstone Dashboard services
-gettemps           # Show last temp readings in getTemps.log: -f to follow
-getpressure        # Show last pressure reading in getpressures.log
-gethumidity        # Show last humidity reading in getSHT30.log
-checktemps         # Read 1-Wire temp senser files, show IDs: -l to loop
-viewconfig         # View temp sensor config: <ID match>, -t for title only
-checki2c           # View I2C sensor IDs. 0x44 (SHT30), 0x48 (Pressure)
-ssdcommands        # Show more commands
-
+  --- Sandstone Dashboard ---
+checkall       # Check services, ports, i2c; get latest sensor & weather data
+ssdcommands    # Show more commands
