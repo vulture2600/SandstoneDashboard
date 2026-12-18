@@ -358,16 +358,6 @@ testloki() {
     fi
 }
 
-## All Sandstone Dashboard checks
-
-checkall() {
-    local checkall_cmds=(checkservices checkports "checki2c -s" gethumidity getpressure gettemps getweather getyolink)
-
-    for CMD in "${checkall_cmds[@]}"; do
-        eval "$CMD"; echo
-    done
-}
-
 
 ## Test SMB connection
 
@@ -403,6 +393,36 @@ testsmb() {
             print
         }'
     fi
+}
+
+
+## Show latest YoLink sensor data in yolink-sensors.log
+
+getyolink() {
+    tail /var/log/yolink-sensors.log | jq -r '
+        .payload |
+        if .device_name == "YoLink Valve" then
+            "\(.reported_at) \(.device_name) \(.state)"
+        else
+            "\(.reported_at) \(.device_name) " +
+            (if .temperature_f <= 32 then "\u001b[38;5;75m"
+             elif .temperature_f < 34 then "\u001b[96m"
+             elif .temperature_f < 50 then "\u001b[32m"
+             else "\u001b[93m" end) +
+            "\(.temperature_f)\u001b[0m"
+        end
+    '
+}
+
+
+## All Sandstone Dashboard checks
+
+checkall() {
+    local checkall_cmds=(checkservices checkports "checki2c -s" gethumidity getpressure gettemps getweather getyolink)
+
+    for CMD in "${checkall_cmds[@]}"; do
+        eval "$CMD"; echo
+    done
 }
 
 
