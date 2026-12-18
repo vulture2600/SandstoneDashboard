@@ -30,8 +30,12 @@ alias nntpa='sudo netstat -ntpa | grep -v ^tcp6'
 
 alias tpls='tps1; als'  # Toggle prompt PS1 and set alias ls=lsd
 alias activate='source .venv/bin/activate'  # Activate Python virtual environment
-alias cdylm='cd ~/.node-red/projects/YoLink-Monitoring'  # Change directory to YoLink-Monitoring Node-RED project
 alias checkmodel='cat /proc/device-tree/model; echo'  # Show Raspberry Pi model
+
+## YoLink Monitoring
+
+alias cdylm='cd ~/.node-red/projects/YoLink-Monitoring'  # Change directory to YoLink-Monitoring Node-RED project
+alias getyolink="tail /var/log/yolink-sensors.log | jq -c '.payload | {reported_at, device_name, temperature_f}'"
 
 ## Object Storage
 

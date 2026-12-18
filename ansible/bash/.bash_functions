@@ -361,7 +361,7 @@ testloki() {
 ## All Sandstone Dashboard checks
 
 checkall() {
-    local checkall_cmds=(checkservices checkports "checki2c -s" gethumidity getpressure gettemps getweather)
+    local checkall_cmds=(checkservices checkports "checki2c -s" gethumidity getpressure gettemps getweather getyolink)
 
     for CMD in "${checkall_cmds[@]}"; do
         eval "$CMD"; echo
@@ -430,6 +430,7 @@ gettemps              # Show last temp readings in getTemps.log: -f to follow
 getpressure           # Show last pressure reading in getpressures.log
 gethumidity           # Show last humidity reading in getSHT30.log
 getweather            # Show latest weather data in getWeather.log
+getyolink             # Show latest YoLink sensor data in yolink-sensors.log
 
 checkports            # View TCP connections, ports 445|3100|8086|9100|8003|1883
 testinflux            # Test connection to InfluxDB: -v for verbose
@@ -441,7 +442,6 @@ tail -f /var/log/SandstoneDashboard/getTemps.log       # Follow getTemps.log
 tail -f /var/log/SandstoneDashboard/getPressures.log   # Follow getPressures.log
 tail -f /var/log/SandstoneDashboard/getSHT30.log       # Follow getSHT30.log
 tail -f /var/log/SandstoneDashboard/getWeather.log     # Follow getWeather.log
-tail -f /var/log/SandstoneDashboard/get*.log           # Follow all above logs
 
   --- Service Logs (Journal) ---
 journalctl -fu getTemps.service                # Follow journal for getTemps
